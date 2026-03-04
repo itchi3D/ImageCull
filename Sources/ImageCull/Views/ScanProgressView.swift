@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ScanProgressView: View {
+    @EnvironmentObject var appState: AppState
     let progress: Double
     let label: String
 
@@ -19,6 +20,12 @@ struct ScanProgressView: View {
             Text("\(Int(progress * 100))%")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
+
+            Button("Cancel") {
+                appState.cancelScan()
+            }
+            .buttonStyle(.bordered)
+            .keyboardShortcut(.cancelAction)
 
             Spacer()
         }

@@ -8,7 +8,6 @@ struct ImageFile: Identifiable, Hashable, Sendable {
     let creationDate: Date?
     let modificationDate: Date?
     var exactHash: String?
-    var perceptualHash: UInt64?
 
     var filename: String { url.lastPathComponent }
     var fileExtension: String { url.pathExtension.lowercased() }

@@ -5,23 +5,49 @@ struct ResultsView: View {
 
     var body: some View {
         NavigationSplitView {
-            // Sidebar: duplicate group list
             VStack(spacing: 0) {
                 // Stats header
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(appState.duplicateGroups.count) duplicate groups")
-                            .font(.headline)
-                        Text("\(appState.totalDuplicateCount) files · \(formattedWastedSpace) reclaimable")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                VStack(spacing: 8) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(appState.duplicateGroups.count) duplicate groups")
+                                .font(.headline)
+                            Text("\(appState.totalDuplicateCount) files \u{00B7} \(formattedWastedSpace) reclaimable")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Scan Again") {
+                            appState.openFolderPicker()
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
                     }
-                    Spacer()
-                    Button("Scan Again") {
-                        appState.openFolderPicker()
+
+                    // Bulk action buttons
+                    if !appState.duplicateGroups.isEmpty {
+                        HStack(spacing: 6) {
+                            Button("Auto-Select All") {
+                                appState.autoMarkAllGroups()
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+
+                            let totalMarked = appState.duplicateGroups.reduce(0) { $0 + $1.markedForDeletion.count }
+                            if totalMarked > 0 {
+                                Button(role: .destructive) {
+                                    appState.deleteAllMarked()
+                                } label: {
+                                    Label("Delete \(totalMarked)", systemImage: "trash.fill")
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.red)
+                                .controlSize(.small)
+                            }
+
+                            Spacer()
+                        }
                     }
-                    .buttonStyle(.bordered)
-                    .font(.caption)
                 }
                 .padding()
 
@@ -44,7 +70,7 @@ struct ResultsView: View {
                     }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 240, ideal: 280)
+            .navigationSplitViewColumnWidth(min: 260, ideal: 300)
 
         } detail: {
             if let group = appState.selectedGroup {
@@ -75,12 +101,21 @@ struct DuplicateGroupRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(group.matchType.description)
                     .font(.subheadline.weight(.medium))
-                Text("\(group.images.count) files · \(formattedWaste) wasted")
+                Text("\(group.images.count) files \u{00B7} \(formattedWaste) wasted")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
+
+            if !group.markedForDeletion.isEmpty {
+                Text("\(group.markedForDeletion.count)")
+                    .font(.caption2.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(.red, in: Capsule())
+            }
         }
         .padding(.vertical, 2)
     }

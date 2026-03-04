@@ -1,6 +1,8 @@
 import Foundation
 
-struct DuplicateGroup: Identifiable {
+struct DuplicateGroup: Identifiable, Hashable {
+    static func == (lhs: DuplicateGroup, rhs: DuplicateGroup) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
     let id: UUID
     let matchType: MatchType
     var images: [ImageFile]
